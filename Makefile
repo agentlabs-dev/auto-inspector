@@ -1,36 +1,45 @@
+# Detect available container engine (docker or podman)
+CONTAINER_ENGINE := $(shell (command -v docker > /dev/null && echo docker) || (command -v podman > /dev/null && echo podman))
+COMPOSE_CMD := $(shell (command -v docker-compose > /dev/null && echo docker-compose) || (command -v podman-compose > /dev/null && echo podman-compose))
+
+# Error if no container engine is available
+ifeq ($(CONTAINER_ENGINE),)
+$(error No container engine found. Please install Docker or Podman)
+endif
+
 .PHONY: build up down restart logs
 
 build:
-	docker-compose build
+	$(COMPOSE_CMD) build
 
 watch:
-	docker-compose up
+	$(COMPOSE_CMD) up
 
 up:
-	docker-compose up
+	$(COMPOSE_CMD) up
 
 upd:
-	docker-compose up -d
+	$(COMPOSE_CMD) up -d
 
 dev-up:
-	docker-compose -f docker-compose.dev.yml up --build --force-recreate
+	$(COMPOSE_CMD) -f docker-compose.dev.yml up --build --force-recreate
 
 dev-upd:
-	docker-compose -f docker-compose.dev.yml up --build --force-recreate -d
+	$(COMPOSE_CMD) -f docker-compose.dev.yml up --build --force-recreate -d
 
 down:
-	docker-compose down
+	$(COMPOSE_CMD) down
 
 re: build watch
 
 logs:
-	docker-compose logs -f
+	$(COMPOSE_CMD) logs -f
 
 logs-playwright:
-	docker-compose logs -f playwright
+	$(COMPOSE_CMD) logs -f playwright
 
 logs-backend:
-	docker-compose logs -f backend
+	$(COMPOSE_CMD) logs -f backend
 
 logs-frontend:
-	docker-compose logs -f frontend
+	$(COMPOSE_CMD) logs -f frontend

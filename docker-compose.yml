@@ -30,5 +30,5 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "80:3000"
+      - "8080:3000"
     hostname: frontend
